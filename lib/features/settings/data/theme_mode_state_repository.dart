@@ -20,8 +20,7 @@ class ThemeModeStateRepository extends PersistentState<ThemeModeState> {
       if (value == null) {
         return const ThemeModeState(fallbackThemeMode);
       }
-      final data = ThemeModeState.fromJson(value as Map<String, dynamic>);
-      return data;
+      return ThemeModeState.fromJson(value as Map<String, dynamic>);
     } catch (e) {
       logger.severe(e);
       rethrow;
