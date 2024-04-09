@@ -50,6 +50,9 @@ ThemeData xelisTheme() {
       labelLarge: TextStyle(color: textColor, height: lineHeight),
       labelMedium: TextStyle(color: textColor, height: lineHeight),
       labelSmall: TextStyle(color: textColor, height: lineHeight),
+      headlineLarge: TextStyle(color: textColor, height: lineHeight),
+      headlineMedium: TextStyle(color: textColor, height: lineHeight),
+      headlineSmall: TextStyle(color: textColor, height: lineHeight),
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: textColor,
