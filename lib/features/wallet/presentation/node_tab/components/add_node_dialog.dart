@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:genesix/features/wallet/application/wallet_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:genesix/features/settings/application/app_localizations_provider.dart';
@@ -38,7 +39,7 @@ class _AddNodeDialogState extends ConsumerState<AddNodeDialog> {
     final url =
         nodeAddressFormKey.currentState?.fields['url']?.value as String?;
 
-    if (name != null && url != null) {
+    if (nodeAddressFormKey.currentState?.saveAndValidate() ?? false) {
       for (final node in nodes) {
         if (node.name == name) {
           nodeAddressFormKey.currentState?.fields['name']
@@ -50,7 +51,7 @@ class _AddNodeDialogState extends ConsumerState<AddNodeDialog> {
         }
       }
 
-      if (nodeAddressFormKey.currentState?.saveAndValidate() ?? false) {
+      if (name != null && url != null) {
         _add(NodeAddress(name: name, url: url));
         context.pop();
       }
@@ -91,6 +92,7 @@ class _AddNodeDialogState extends ConsumerState<AddNodeDialog> {
                     labelText: loc.name,
                     border: const OutlineInputBorder(),
                   ),
+                  validator: FormBuilderValidators.required(),
                 ),
                 const SizedBox(height: Spaces.medium),
                 FormBuilderTextField(
@@ -101,6 +103,7 @@ class _AddNodeDialogState extends ConsumerState<AddNodeDialog> {
                     labelText: loc.url,
                     border: const OutlineInputBorder(),
                   ),
+                  validator: FormBuilderValidators.required(),
                 ),
               ],
             ),
