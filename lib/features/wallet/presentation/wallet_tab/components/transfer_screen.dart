@@ -40,7 +40,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             ref.read(walletStateProvider.select((value) => value.xelisBalance));
 
         TransactionSummary? tx;
-        if (amount == xelisBalance) {
+        if (double.parse(amount) == double.parse(xelisBalance)) {
           tx = await ref
               .read(walletStateProvider.notifier)
               .createAllXelisTransaction(destination: address.trim());
@@ -64,7 +64,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         ref.read(snackBarMessengerProvider.notifier).showError(e.toString());
       }
 
-      if (mounted) {
+      if (mounted && context.loaderOverlay.visible) {
         context.loaderOverlay.hide();
       }
     }
@@ -89,7 +89,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    toBeginningOfSentenceCase(loc.amount) ?? '',
+                    toBeginningOfSentenceCase(loc.amount) ?? loc.amount,
                     style: context.headlineSmall,
                   ),
                   const SizedBox(height: Spaces.small),
@@ -106,10 +106,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       suffixIcon: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: TextButton(
-                          onPressed: () {
-                            _transferFormKey.currentState?.fields['amount']
-                                ?.didChange(xelisBalance);
-                          },
+                          onPressed: () => _transferFormKey
+                              .currentState?.fields['amount']
+                              ?.didChange(xelisBalance),
                           child: const Text('max'),
                         ),
                       ),
@@ -120,12 +119,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       FormBuilderValidators.numeric(
                           errorText: loc.must_be_numeric_error),
                       (val) {
-                        // if (_remainingBalance < 0) {
-                        //   return loc.insufficient_funds_error;
-                        // }
                         if (val != null) {
                           final amount = double.tryParse(val);
-                          if (amount == 0) {
+                          if (amount == null || amount == 0) {
                             return loc.invalid_amount_error;
                           }
                         }

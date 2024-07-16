@@ -9,9 +9,9 @@ import 'package:genesix/shared/theme/extensions.dart';
 import 'package:genesix/shared/utils/utils.dart';
 import 'package:genesix/shared/widgets/components/password_dialog.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:random_avatar/random_avatar.dart';
-import 'package:xelis_dart_sdk/xelis_dart_sdk.dart';
 
 class TransferReviewDialog extends ConsumerStatefulWidget {
   const TransferReviewDialog(this.tx, {super.key});
@@ -24,9 +24,9 @@ class TransferReviewDialog extends ConsumerStatefulWidget {
 }
 
 class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
-  bool isBroadcast = false;
+  bool _isBroadcast = false;
 
-  Future<void> _sendTransfer(BuildContext context, WidgetRef ref) async {
+  Future<void> _broadcastTransfer(BuildContext context, WidgetRef ref) async {
     final loc = ref.read(appLocalizationsProvider);
     try {
       context.loaderOverlay.show();
@@ -36,7 +36,7 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
           .broadcastTx(hash: widget.tx.hash);
 
       setState(() {
-        isBroadcast = true;
+        _isBroadcast = true;
       });
 
       ref
@@ -54,11 +54,12 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
   @override
   Widget build(BuildContext context) {
     final loc = ref.watch(appLocalizationsProvider);
+
+    // TODO handle various assets
     final destination =
         widget.tx.transactionSummaryType.transferOutEntry!.first.destination;
-
-    // TODO various assets
-    final amount = widget.tx.amounts[xelisAsset] ?? 0;
+    final amount =
+        widget.tx.transactionSummaryType.transferOutEntry!.first.amount;
     final total = amount + widget.tx.fee;
 
     return AlertDialog(
@@ -76,7 +77,7 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(loc.amount,
+                Text(toBeginningOfSentenceCase(loc.amount) ?? loc.amount,
                     style: context.bodyLarge!
                         .copyWith(color: context.moreColors.mutedColor)),
                 SelectableText(formatXelis(amount.truncate())),
@@ -126,7 +127,7 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
         ),
       ),
       actions: [
-        if (!isBroadcast)
+        if (!_isBroadcast)
           TextButton(
             onPressed: () {
               ref
@@ -138,7 +139,7 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
           ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: AppDurations.animFast),
-          child: isBroadcast
+          child: _isBroadcast
               ? TextButton(
                   onPressed: () {
                     context.pop();
@@ -151,9 +152,7 @@ class _TransferReviewDialogState extends ConsumerState<TransferReviewDialog> {
                       context: context,
                       builder: (context) {
                         return PasswordDialog(
-                          onValid: () {
-                            _sendTransfer(context, ref);
-                          },
+                          onValid: () => _broadcastTransfer(context, ref),
                         );
                       },
                     );
