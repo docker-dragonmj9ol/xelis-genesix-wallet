@@ -5,8 +5,9 @@ import 'package:genesix/shared/theme/constants.dart';
 import 'package:genesix/shared/theme/extensions.dart';
 
 class SnackBarWidget extends ConsumerStatefulWidget {
-  final Widget child;
   const SnackBarWidget({required this.child, super.key});
+
+  final Widget child;
 
   @override
   ConsumerState<SnackBarWidget> createState() => _SnackBarWidgetState();
@@ -29,7 +30,7 @@ class _SnackBarWidgetState extends ConsumerState<SnackBarWidget> {
       children: [
         widget.child,
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 500),
+          duration: const Duration(milliseconds: AppDurations.animNormal),
           switchInCurve: Curves.easeOutExpo,
           switchOutCurve: Curves.easeInExpo,
           transitionBuilder: (child, animation) {
